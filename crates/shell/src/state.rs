@@ -172,6 +172,7 @@ pub enum Act {
     EndProcess(u32),
     Window(isize),
     ShowDesktop,
+    NextLayout,
     CloseWindow(isize),
     Media(os::media::Cmd),
     Timer(i64),
@@ -382,6 +383,7 @@ pub struct State {
     pub mode: Option<os::power::Mode>,
     pub plans: Vec<os::power::Plan>,
     pub in_use: os::privacy::InUse,
+    pub layout: (String, String),
 
     pub stats: os::stats::Stats,
     pub cpu: VecDeque<f32>,
@@ -472,6 +474,7 @@ impl State {
             mode: None,
             plans: vec![],
             in_use: Default::default(),
+            layout: os::util::keyboard_layout(0),
             stats: Default::default(),
             cpu: Default::default(),
             traffic: Default::default(),

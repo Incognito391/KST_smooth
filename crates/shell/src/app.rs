@@ -608,6 +608,13 @@ impl App {
             Tick::Haul => self.haul(),
             Tick::Look => {
                 self.look_around();
+                if self.st.cfg.bar.order.contains(&Island::Keyboard) {
+                    let layout = util::keyboard_layout(self.st.active);
+                    if self.st.layout != layout {
+                        self.st.layout = layout;
+                        self.dirty |= topic::LAYOUT;
+                    }
+                }
                 self.after(Tick::Look, 2000);
             }
             Tick::Cover => taskbar::cover_again(),

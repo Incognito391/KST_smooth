@@ -129,6 +129,11 @@ impl App {
                 wins::activate(h);
             }
             Act::ShowDesktop => self.show_desktop(),
+            Act::NextLayout => {
+                let target = if self.st.active != 0 { self.st.active } else { self.before };
+                util::next_keyboard_layout(target);
+                self.after(Tick::Windows, 50);
+            }
             Act::CloseWindow(h) => {
                 wins::close(h);
                 self.st.wins.retain(|x| x.hwnd != h);

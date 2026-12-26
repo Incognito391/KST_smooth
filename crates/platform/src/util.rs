@@ -386,6 +386,39 @@ pub fn give_back() {
     }
 }
 
+/// Short code (e.g. "ENG", "RUS") and full display name of the keyboard layout for `window`.
+pub fn keyboard_layout(window: isize) -> (String, String) {
+    use windows::Win32::Globalization::*;
+    unsafe {
+        let tid = if window != 0 { GetWindowThreadProcessId(hwnd(window), None) } else { 0 };
+        let hkl = GetKeyboardLayout(tid);
+        let lcid = (hkl.0 as usize as u16) as u32;
+        let mut short = [0u16; 16];
+        let mut full = [0u16; 128];
+        GetLocaleInfoW(lcid, LOCALE_SABBREVLANGNAME, Some(&mut short));
+        GetLocaleInfoW(lcid, LOCALE_SLOCALIZEDDISPLAYNAME, Some(&mut full));
+        let s = text(&short).trim_end_matches(|c: char| c.is_ascii_digit()).to_uppercase();
+        let f = text(&full);
+        (if s.is_empty() { "??".into() } else { s }, f)
+    }
+}
+
+/// Switches the keyboard layout of `window` to the next installed layout.
+pub fn next_keyboard_layout(window: isize) {
+    unsafe {
+        let mut all = [HKL::default(); 32];
+        let n = GetKeyboardLayoutList(Some(&mut all)).max(0) as usize;
+        if n < 2 {
+            return;
+        }
+        let target = if window != 0 { hwnd(window) } else { GetForegroundWindow() };
+        let tid = GetWindowThreadProcessId(target, None);
+        let cur = GetKeyboardLayout(tid);
+        let idx = all[..n].iter().position(|&k| k == cur).map_or(0, |i| (i + 1) % n);
+        let _ = PostMessageW(Some(target), WM_INPUTLANGCHANGEREQUEST, WPARAM(0), LPARAM(all[idx].0 as isize));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
