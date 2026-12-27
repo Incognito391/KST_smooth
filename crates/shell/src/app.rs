@@ -1306,7 +1306,7 @@ impl App {
             self.volume_shown();
         }
     }
-        fn take_keys(&self) {
+    fn take_keys(&self) {
         let g = &self.st.cfg.general;
         let on = !self.run.trial;
         keys::WIN_ONLY.store(false, Relaxed);
