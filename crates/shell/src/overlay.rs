@@ -613,6 +613,9 @@ impl Overlay {
                 self.input_bounds = bounds;
             }
             win::region(self.input, (bounds.0, bounds.1), &v);
+            if self.side != Side::Gone || !self.kept_off {
+                win::raise(self.input);
+            }
             self.region = v;
         }
     }
